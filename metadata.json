@@ -1,0 +1,5 @@
+{
+  "name": "Gerador de Pacotes de Produtos (Bundles)",
+  "description": "Uma aplicação que usa IA para sugerir combinações de produtos para aumentar o ticket médio, com base em dados de vendas e comportamento do cliente, analisando margem de lucro e compatibilidade entre produtos.",
+  "requestFramePermissions": []
+}
