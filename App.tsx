@@ -36,7 +36,8 @@ const App: React.FC = () => {
 
     } catch (err) {
       console.error(err);
-      setError("Falha ao analisar o produto e gerar pacotes. Verifique o console para mais detalhes e tente novamente.");
+      const errorMessage = err instanceof Error ? err.message : "Ocorreu um erro desconhecido.";
+      setError(`Falha ao processar a solicitação. Motivo: ${errorMessage}`);
     } finally {
       setIsLoading(false);
     }

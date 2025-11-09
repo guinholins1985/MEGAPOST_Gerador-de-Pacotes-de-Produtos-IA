@@ -1,11 +1,16 @@
+
 import { GoogleGenAI, Type } from "@google/genai";
 import type { BundleSuggestion, Product } from '../types';
 
-const API_KEY = process.env.API_KEY;
-if (!API_KEY) {
-  throw new Error("API_KEY environment variable is not set.");
+// A inicialização do cliente da API foi movida para uma função para ser chamada sob demanda.
+// Isso evita que a aplicação quebre no carregamento se a API_KEY não estiver presente.
+function getAiClient() {
+  const API_KEY = process.env.API_KEY;
+  if (!API_KEY) {
+    throw new Error("A variável de ambiente API_KEY não está configurada. Adicione-a nas configurações de ambiente do seu projeto (ex: Vercel).");
+  }
+  return new GoogleGenAI({ apiKey: API_KEY });
 }
-const ai = new GoogleGenAI({ apiKey: API_KEY });
 
 const productSchema = {
   type: Type.OBJECT,
@@ -47,6 +52,7 @@ const bundleSchema = {
 };
 
 async function analyzeProduct(promptContent: any): Promise<Product> {
+    const ai = getAiClient();
     const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: promptContent,
@@ -74,12 +80,13 @@ export const analyzeProductFromImage = async (base64Image: string): Promise<Prod
 };
 
 export const analyzeProductFromUrl = async (url: string): Promise<Product> => {
-  const prompt = `Você é um analista de e-commerce especialista. Analise o conteúdo da URL de marketplace a seguir: ${url}. Extraia as informações solicitadas no formato JSON. Seja realista com preços e margens para o mercado brasileiro. Se a URL não for acessível, use o nome do produto na URL para inferir os dados.`;
+  const prompt = `Você é um analista de e-commerce especialista. A URL a seguir é de um produto em um marketplace: ${url}. Você NÃO PODE acessar a internet, então analise a ESTRUTURA e o TEXTO da URL para inferir o nome do produto, categoria e outras características. Com base nessa inferência, extraia as informações solicitadas no formato JSON. Seja realista com preços e margens para o mercado brasileiro.`;
   return analyzeProduct(prompt);
 };
 
 
 export const generateBundles = async (baseProduct: Product): Promise<BundleSuggestion[]> => {
+    const ai = getAiClient();
     const prompt = `
       Você é um estrategista de e-commerce de elite, mestre em criar pacotes de produtos (bundles) que maximizam o valor para o cliente e aumentam o ticket médio (AOV). Sua especialidade é a sinergia entre produtos.
       
